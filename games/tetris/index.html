@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VS AI 대전 테트리스</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="script.js"></script>
 </head>
 
 <body>
@@ -30,6 +30,12 @@
 
         <section class="status-banner" aria-live="polite">
             <p id="status-message" class="status-message">난이도를 선택하고 시작을 누르세요.</p>
+            <div id="score-save-box" class="score-save-box" hidden>
+                <label for="nickname-input" class="sr-only">별명</label>
+                <input id="nickname-input" type="text" class="text-input" maxlength="20" placeholder="별명 입력 (최대 20자)" autocomplete="nickname">
+                <button id="save-score-btn" type="button" class="btn btn-primary">점수 저장</button>
+                <p id="save-status-message" class="save-status-message" aria-live="polite"></p>
+            </div>
         </section>
 
         <main class="arena">

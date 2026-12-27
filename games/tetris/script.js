@@ -1,3 +1,5 @@
+import { saveScore } from "../../lib/scores.js";
+
 const COLS = 10;
 const ROWS = 20;
 const CELL_SIZE = 24;
@@ -230,6 +232,10 @@ function initTetris() {
     const startBtn = document.querySelector("#start-btn");
     const restartBtn = document.querySelector("#restart-btn");
     const statusMessageEl = document.querySelector("#status-message");
+    const scoreSaveBoxEl = document.querySelector("#score-save-box");
+    const nicknameInputEl = document.querySelector("#nickname-input");
+    const saveScoreBtn = document.querySelector("#save-score-btn");
+    const saveStatusMessageEl = document.querySelector("#save-status-message");
 
     const playerBoardCtx = document.querySelector("#player-board").getContext("2d");
     const aiBoardCtx = document.querySelector("#ai-board").getContext("2d");
@@ -255,6 +261,8 @@ function initTetris() {
     let playerDropAcc = 0;
     let aiDropAcc = 0;
     let aiTickAcc = 0;
+    let isSaving = false;
+    let scoreSaved = false;
 
     function spawnPiece(side) {
         if (!side.nextType) {
@@ -505,6 +513,27 @@ function initTetris() {
         updateGauge(aiGarbageFillEl, aiGarbageCountEl, ai.pendingGarbage);
     }
 
+    function updateSaveUI() {
+        const isOver = phase === "GAME_OVER";
+        scoreSaveBoxEl.hidden = !isOver;
+        nicknameInputEl.disabled = !isOver || isSaving || scoreSaved;
+        saveScoreBtn.disabled = !isOver || isSaving || scoreSaved;
+        if (isSaving) {
+            saveScoreBtn.textContent = "저장 중...";
+        } else if (scoreSaved) {
+            saveScoreBtn.textContent = "저장 완료";
+        } else {
+            saveScoreBtn.textContent = "점수 저장";
+        }
+    }
+
+    function resetSaveState() {
+        isSaving = false;
+        scoreSaved = false;
+        saveStatusMessageEl.textContent = "";
+        saveStatusMessageEl.classList.remove("success", "error");
+    }
+
     function updateControlState() {
         const isReady = phase === "READY";
         const isPlaying = phase === "PLAYING";
@@ -516,6 +545,7 @@ function initTetris() {
         touchBtns.forEach((btn) => {
             btn.disabled = !isPlaying;
         });
+        updateSaveUI();
     }
 
     function endGame(winner) {
@@ -524,6 +554,7 @@ function initTetris() {
             cancelAnimationFrame(rafId);
             rafId = null;
         }
+        resetSaveState();
         statusMessageEl.classList.remove("win", "lose");
         if (winner === "player") {
             statusMessageEl.textContent = "승리했습니다! (AI KO)";
@@ -613,6 +644,7 @@ function initTetris() {
         lastTime = 0;
 
         phase = "PLAYING";
+        resetSaveState();
         statusMessageEl.classList.remove("win", "lose");
         statusMessageEl.textContent = "대전 진행 중!";
 
@@ -675,8 +707,47 @@ function initTetris() {
         });
     });
 
+    async function handleSaveScore() {
+        if (phase !== "GAME_OVER" || isSaving || scoreSaved) {
+            return;
+        }
+        const nickname = nicknameInputEl.value.trim();
+        if (!nickname) {
+            saveStatusMessageEl.textContent = "별명을 입력하세요.";
+            saveStatusMessageEl.classList.remove("success");
+            saveStatusMessageEl.classList.add("error");
+            nicknameInputEl.focus();
+            return;
+        }
+
+        isSaving = true;
+        saveStatusMessageEl.textContent = "점수를 저장하는 중...";
+        saveStatusMessageEl.classList.remove("success", "error");
+        updateSaveUI();
+
+        try {
+            await saveScore(nickname, "tetris", player.score);
+            scoreSaved = true;
+            saveStatusMessageEl.textContent = `저장 완료! (${nickname} · ${player.score}점)`;
+            saveStatusMessageEl.classList.add("success");
+        } catch (err) {
+            saveStatusMessageEl.textContent = err?.message || "점수 저장에 실패했습니다.";
+            saveStatusMessageEl.classList.add("error");
+        } finally {
+            isSaving = false;
+            updateSaveUI();
+        }
+    }
+
     startBtn.addEventListener("click", startNewMatch);
     restartBtn.addEventListener("click", startNewMatch);
+    saveScoreBtn.addEventListener("click", handleSaveScore);
+    nicknameInputEl.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            handleSaveScore();
+        }
+    });
 
     updateControlState();
     renderAll();

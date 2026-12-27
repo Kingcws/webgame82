@@ -139,6 +139,58 @@ body {
     color: #FB7185;
 }
 
+.score-save-box {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.score-save-box[hidden] {
+    display: none;
+}
+
+.text-input {
+    min-height: 44px;
+    width: min(220px, 100%);
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background-color: #0B1024;
+    color: #F8FAFC;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.text-input:focus-visible {
+    outline: 3px solid #38BDF8;
+    outline-offset: 2px;
+}
+
+.text-input:disabled {
+    background-color: #1E293B;
+    color: #94A3B8;
+    cursor: not-allowed;
+}
+
+.save-status-message {
+    width: 100%;
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #94A3B8;
+}
+
+.save-status-message.success {
+    color: #4ADE80;
+}
+
+.save-status-message.error {
+    color: #FB7185;
+}
+
 .arena {
     display: flex;
     flex-direction: column;
